@@ -63,8 +63,10 @@ int main() {
     }
     CH("every setting code comes up within 12 cycles", all);
   }
+  // the reply belongs to the last code asked above
+  auto lastRx = [](const char* v) { char c[8]; snprintf(c, sizeof c, "%03d", LinkV0Probe::codeAt(LinkV0Probe::CYCLE_STEPS - 1)); return std::string("v0 rx:") + c + "=" + v; };
   for (int b : std::initializer_list<int>{0x02, '2', '1', '5', 0x03}) p.onByte((uint8_t)b);
-  CH("reply is logged", p.replies() == 1 && !log.empty() && log.back() == "v0 rx:038=215");
+  CH("reply is logged", p.replies() == 1 && !log.empty() && log.back() == lastRx("215"));
   // nothing was asked to be written: the sent bytes never contain '='
   CH("no write frame unless asked", wire.find('=') == std::string::npos);
   // same value again: not logged twice; a new value is
@@ -72,7 +74,7 @@ int main() {
   for (int b : std::initializer_list<int>{0x02, '2', '1', '5', 0x03}) p.onByte((uint8_t)b);
   CH("an unchanged value is not logged again", log.size() == nlog);
   for (int b : std::initializer_list<int>{0x02, '2', '1', '6', 0x03}) p.onByte((uint8_t)b);
-  CH("a changed value is logged", log.size() == nlog + 1 && log.back() == "v0 rx:038=216");
+  CH("a changed value is logged", log.size() == nlog + 1 && log.back() == lastRx("216"));
   // the stove answered: reading goes on past ROUNDS, the text link stays paused
   for (int i = 0; i < LinkV0Probe::CYCLE_STEPS * LinkV0Probe::ROUNDS + 60; i++) { clk += LinkV0Probe::READ_GAP_MS; p.poll(false); }
   CH("keeps reading while the stove answers", p.engaged() && wire.size() > 5u * LinkV0Probe::CYCLE_STEPS * LinkV0Probe::ROUNDS);
@@ -90,6 +92,10 @@ int main() {
   // values into the shared model
   {
     StoveModel m;
+    { StoveModel n; CH("no room sensor (1024) stays 1024", v0map::apply(n, 0, "1024", 5) && n.sensors["roomTemp"] == 1024); }
+    { StoveModel n; CH("counters and versions are named", v0map::apply(n, 41, "18851", 5) && v0map::apply(n, 43, "13390", 5) && v0map::apply(n, 44, "3349", 5) &&
+        v0map::apply(n, 46, "92", 5) && v0map::apply(n, 38, "225", 5) && v0map::apply(n, 35, "12", 5) && v0map::apply(n, 45, "413", 5) && n.sensors["serviceCountdown"] == 413 && n.sensors["model"] == 12 && n.sensors["pelletHours"] == 18851 && n.sensors["pelletsTotal"] == 13390 &&
+        n.sensors["ignitionCount"] == 3349 && n.sensors["onOffCycles"] == 92 && n.sensors["appVerBoard"] == 225); }
     CH("room temperature is stored in tenths", v0map::apply(m, 0, "18", 5) && m.sensors["roomTemp"] == 180 && m.v0_linked && m.last_rx_ms == 5);
     CH("flame temperature as is", v0map::apply(m, 1, "276", 6) && m.sensors["flame"] == 276);
     CH("main and sub state", v0map::apply(m, 27, "2", 7) && v0map::apply(m, 28, "9", 8) && m.sensors["mainState"] == 2 && m.sensors["subState"] == 9 && m.main_state == 2 && m.sub_state == 9);

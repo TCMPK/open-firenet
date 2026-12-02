@@ -613,7 +613,16 @@ marked **seen**, the others **read in firmware** (not tried) or **not proven**.
 | `005` | Auger, per mille | by comparison, not proven |
 | `007` | Flue fan, measured | by comparison, not proven |
 | `019` | Auger current | by comparison, not proven |
-| `016`, `017`, `029` | Digital inputs (the external request is one of `016` / `017`) | not identified |
+| `035` | Stove type (12 = SUMO) | seen (matches the display) |
+| `038` / `039` | Mainboard / display version (225 = 2.25) | seen (SUMO Info menu) |
+| `041` | Operating hours, pellets | seen (matched with the Info menu) |
+| `043` | Total feed, kg | seen (matched with the Info menu) |
+| `044` | Number of ignitions | seen (matched with the Info menu) |
+| `045` | Kilograms until cleaning | seen (matched with the Info menu) |
+| `046` | On / off cycles | seen (matched with the Info menu) |
+| `000` = `1024` | No room sensor fitted (the bridge does not multiply it) | seen |
+| `016`, `017` | Digital inputs, both 1 in normal operation (the external request is one of them; the display's Inputs page lists external request, pressure switch and grate contact, all ON) | not identified: no external contact to toggle on the test stove |
+| `029` | Follows `032` (ignition element) | seen |
 
 ### Settings
 
@@ -645,7 +654,10 @@ The stove itself refuses an ignition above 139 degrees.
   the end of Sunday, Monday, … Saturday, in minutes since midnight (0 … 1440). Both equal
   (for example both 0) means no range that day.
 - **One range per day.** The stove has a second range per day, but no numeric code reaches
-  it (issue #110). The bridge presents the range as the first slot of the other firmware
+  it (issue #110). Confirmed on a SUMO whose second ranges were set on its display: every code
+  `000` … `099` and `900` … `917` was read and none changed; `100` … `899` and `918` … `999` get no answer.
+  On the display the ⊗ button of a slot only empties it (00:00 – 00:00): there is no separate switch per slot or day,
+  and the coloured days of the schedule screen are just the selection of days being edited together. The bridge presents the range as the first slot of the other firmware
   versions (`HHMM × 10000 + HHMM`) and the second slot as 0.
 - **The switch of each day is not reachable.** `080` is the switch of the whole schedule.
 - Seen on the SUMO: writing the ranges of all seven days switched some days off on the

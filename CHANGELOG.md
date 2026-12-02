@@ -5,7 +5,10 @@
 ### New
 - The stove's external request input (the contact a room thermostat or an interlock is wired to) is published as `external_request` in the API and over MQTT (`openfirenet/sensors/external_request`), with a Home Assistant discovery entity. (#163)
 
+- The number of ignitions and of on / off cycles of the stove are published as `ignition_count` and `on_off_cycles` in the API and over MQTT, with Home Assistant discovery entities.
+
 ### Fixes
+- Stove on firmware 2.25 (SUMO): the room temperature of a stove without room sensor showed as 1024 °C and the sensor as connected; it is now `null` and not connected. The mainboard version, the pellet operating hours and the total feed in kg were always `null`; they are now read (codes 038, 041, 043), matched with the stove's Info menu. The stove type (035 = 12, SUMO) is read, and in manual mode the actual power shows the set power instead of 0 %. The ignition count (044) and the on / off cycles (046) are read too. The kilograms until cleaning (045) are read too (`service_countdown_kg`).
 - `flash.sh`: flashing over USB failed with esptool 4 (the version of Ubuntu 24.04 and Linux Mint 22) with "invalid choice: 'default-reset'". It now works with esptool 4 and 5. (#163)
 
 ## v5.2.0 (2026-11-26)
