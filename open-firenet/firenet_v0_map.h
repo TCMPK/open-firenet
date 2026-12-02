@@ -41,6 +41,16 @@ inline const char* sensorName(int code) {
     case 28: return "subState";
     case 29: return "in029";
     case 32: return "ignition";
+    // Counters and versions, matched with the Info menu of a SUMO 2.25 (issue #110 follow-up): 038 mainboard version (225), 039 display
+    // version (225), 041 operating hours pellets, 043 total feed in kg, 044 number of ignitions, 046 on / off cycles.
+    case 35: return "model";   // 12 = SUMO on the display, as in the model table of the other versions
+    case 38: return "appVerBoard";
+    case 39: return "tftVersion";
+    case 41: return "pelletHours";
+    case 43: return "pelletsTotal";
+    case 44: return "ignitionCount";
+    case 45: return "serviceCountdown";   // kg until cleaning (413 on the display)
+    case 46: return "onOffCycles";
   }
   return nullptr;
 }
@@ -72,7 +82,12 @@ inline const char* controlName(int code) {
 }
 
 // Temperatures of the other firmware versions are in tenths of a degree for the room, the stove of 2.25 gives whole degrees.
-inline long scaled(int code, long v) { return (code == 0 || code == 26 || code == 81 || code == 89) ? v * 10 : v; }
+// The room temperature 1024 (0x400) is the stove's "no room sensor" value (as on the other versions): kept as it is, so that it is not shown
+// as 10240 tenths.
+inline long scaled(int code, long v) {
+  if (code == 0 && v == 1024) return v;
+  return (code == 0 || code == 26 || code == 81 || code == 89) ? v * 10 : v;
+}
 
 // The stove holds its weekdays Sunday first; the controls are named Monday first.
 inline const char* const* dayNames() { static const char* const n[7] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"}; return n; }

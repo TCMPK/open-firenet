@@ -170,6 +170,10 @@ static const Entity ENTITIES[] = {
   {"sensor", "pellet_hours", "Pellet Operating Hours",
    "\"state_topic\":\"~/sensors/pellet_hours\"," OF_NULLABLE
    "\"unit_of_measurement\":\"h\",\"device_class\":\"duration\",\"state_class\":\"total_increasing\","},
+  {"sensor", "ignition_count", "Ignitions",
+   "\"state_topic\":\"~/sensors/ignition_count\"," OF_NULLABLE "\"state_class\":\"total_increasing\",\"icon\":\"mdi:fire-alert\"," OF_DIAG},
+  {"sensor", "on_off_cycles", "On/Off Cycles",
+   "\"state_topic\":\"~/sensors/on_off_cycles\"," OF_NULLABLE "\"state_class\":\"total_increasing\",\"icon\":\"mdi:power-cycle\"," OF_DIAG},
   {"sensor", "log_runtime", "Split Log Operating Time",
    "\"state_topic\":\"~/sensors/log_runtime\"," OF_NULLABLE
    "\"unit_of_measurement\":\"min\",\"device_class\":\"duration\",\"state_class\":\"total_increasing\",\"icon\":\"mdi:fireplace\","},

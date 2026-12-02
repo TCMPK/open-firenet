@@ -324,6 +324,8 @@ static String jsonStoveSections() {
   // temperature, whatever "power_percent" says. Outside heating and grate cleaning the stove keeps the last value
   // it had (seen on firmware 2.29: 78 all through an ignition), so 0 is reported there.
   long powerNow = (mainSt == 4 || mainSt == 5) ? sensorValue(m, "stageCur", 0) : 0;
+  // Firmware 2.25 has no "actual power" code: in manual mode the stove runs at the set power, so that is what is shown.
+  if (m.v0_linked && !sensorKnown(m, "stageCur") && (mainSt == 4 || mainSt == 5) && controlValue(m, "mode", 2) == 0) powerNow = controlValue(m, "targetStage", 0);
   long errMask  = sensorValue(m, "errMask32", 0);
   long errSub   = sensorValue(m, "errSub", 0);
   // Stove identity: only what the stove itself reported. Before its first sensor post these are null (they used to
@@ -398,10 +400,15 @@ static String jsonStoveSections() {
   // to (issue #163). Shown as the stove reports it; null when the stove does not send it (firmware 2.25).
   const char* extReqS = sensorKnown(m, "externalRequest") ? (sensorValue(m, "externalRequest", 0) ? "true" : "false") : "null";
 
+  // Lifetime counters of the stove (parameterIgnitionCount, parameterOnOffCycleCount): null until the stove has sent them.
+  char ignCountS[16] = "null", onOffCyclesS[16] = "null";
+  if (sensorKnown(m, "ignitionCount")) snprintf(ignCountS, sizeof ignCountS, "%ld", sensorValue(m, "ignitionCount", 0));
+  if (sensorKnown(m, "onOffCycles")) snprintf(onOffCyclesS, sizeof onOffCyclesS, "%ld", sensorValue(m, "onOffCycles", 0));
+
   char roomTempS[16] = "null";
   if (roomSensor) snprintf(roomTempS, sizeof roomTempS, "%.1f", rTempF);
 
-  char buf[1500];
+  char buf[1700];
   snprintf(buf, sizeof(buf),
     "\"stove\":{"
       "\"state\":\"%s\","
@@ -434,7 +441,9 @@ static String jsonStoveSections() {
       "\"power_actual_percent\":%ld,"
       "\"air_flaps_percent\":%s,"
       "\"air_flaps_target_percent\":%s,"
-      "\"external_request\":%s"
+      "\"external_request\":%s,"
+      "\"ignition_count\":%s,"
+      "\"on_off_cycles\":%s"
     "},"
     "\"controls\":{"
       "\"on\":%s,"
@@ -463,7 +472,7 @@ static String jsonStoveSections() {
     errMask, errSub, warnCode,
     modelS, modelNameS, brandS, mbVerS, buildS,
     roomTempS, roomSensor ? "true" : "false", fTempF, bTempF, pTotalS, pHoursS, logMinS, logHoursS, sCountS, idFan, auger, powerNow,
-    airFlapsS, airFlapsTgtS, extReqS,
+    airFlapsS, airFlapsTgtS, extReqS, ignCountS, onOffCyclesS,
     (curOn == 1) ? "true" : "false",
     modeName, curMode, rTargetF, curStage,
     (htActive == 1) ? "true" : "false", sbTempF,
